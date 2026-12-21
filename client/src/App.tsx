@@ -7,7 +7,7 @@ ClipboardList, DraftingCompass, BarChart3, Sparkles, Bell, Settings as SettingsI
 Search, Plus, Menu, X, Eye, Pencil, Trash2, ChevronLeft, ChevronRight,
 Download, Upload, Printer, ArrowLeft, CalendarDays, KanbanSquare, List,
 AlertTriangle, CheckCircle2, Clock, Wallet, TrendingUp, FileDown, RefreshCw,
-ShieldCheck, Database, Globe, ChevronDown, Paperclip, MessageSquare,
+ShieldCheck, Database, ChevronDown, Paperclip, MessageSquare,
 } from "lucide-react";
 import {
 BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -30,14 +30,8 @@ const ICONS: Record<string, typeof LayoutDashboard> = {
   "daily-progress": ClipboardList, drawings: DraftingCompass, reports: BarChart3,
   assistant: Sparkles, notifications: Bell, settings: SettingsIcon,
 };
-const HI: Record<string, string> = {
-  Add: "à¤œà¥‹à¤¡à¤¼à¥‡à¤‚", Search: "à¤–à¥‹à¤œà¥‡à¤‚", Save: "à¤¸à¤¹à¥‡à¤œà¥‡à¤‚", Cancel: "à¤°à¤¦à¥à¤¦ à¤•à¤°à¥‡à¤‚",
-  Delete: "à¤¹à¤Ÿà¤¾à¤à¤", Edit: "à¤¬à¤¦à¤²à¥‡à¤‚", View: "à¤¦à¥‡à¤–à¥‡à¤‚", Print: "à¤ªà¥à¤°à¤¿à¤‚à¤Ÿ", "Global search": "à¤–à¥‹à¤œà¥‡à¤‚ (Ctrl+K)",
-  "New Project": "à¤¨à¤¯à¤¾ à¤ªà¥à¤°à¥‹à¤œà¥‡à¤•à¥à¤Ÿ", "Studio Board": "à¤¸à¥à¤Ÿà¥‚à¤¡à¤¿à¤¯à¥‹ à¤¬à¥‹à¤°à¥à¤¡", "Open Sheet": "à¤¶à¥€à¤Ÿ à¤–à¥‹à¤²à¥‡à¤‚",
-  Duplicate: "à¤•à¥‰à¤ªà¥€", Retry: "à¤«à¤¿à¤° à¤•à¥‹à¤¶à¤¿à¤¶", "Load failed": "à¤²à¥‹à¤¡ à¤¨à¤¹à¥€à¤‚ à¤¹à¥à¤†",
-};
-type Lang = "en" | "hi";
-const t = (lang: Lang, s: string) => (lang === "hi" ? HI[s] ?? s : s);
+type Lang = "en";
+const t = (_lang: Lang, text: string) => text;
 
 export type DbStats = {
   totalRecords: number; deletedRecords: number; totalFiles: number;
@@ -2972,7 +2966,7 @@ function ModulePage({ ctx, def }: { ctx: Ctx; def: ModuleDef }) {
   return (
     <div className="grid gap-4">
       <SheetHead no={`${def.entity === "project" ? "PRJ" : def.entity === "daily_progress" ? "Site Â· Diary" : def.group || "Sheet"} Â· ${ctx.by(def.entity).length}`}
-        title={ctx.lang === "hi" ? def.hi : def.label} />
+        title={def.label} />
       {summaryStrip()}
       {subs.length > 0 && (
         <div className="flex gap-2 overflow-x-auto scroll-thin pb-1">
@@ -4234,7 +4228,7 @@ export function App() {
     const saved = localStorage.getItem("marwal-role") || "Super Admin";
     return (ROLES as string[]).includes(saved) ? saved : "Super Admin";
   });
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("marwal-lang") as Lang) || "en");
+  const lang: Lang = "en";
   const [page, setPage] = useState("dashboard");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
@@ -4267,7 +4261,6 @@ export function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   useEffect(() => { localStorage.setItem("marwal-role", role); }, [role]);
-  useEffect(() => { localStorage.setItem("marwal-lang", lang); }, [lang]);
 
   const data = boot.data;
   useEffect(() => {
@@ -4502,7 +4495,7 @@ export function App() {
         {NAV.map((group) => (
           <div key={group.group} className="mb-2">
             {!collapsed && <div className="sheet-no px-2.5 pt-3 pb-1" style={{ fontSize: 9.5 }}>
-              {lang === "hi" ? group.hi : group.group}</div>}
+              {group.group}</div>}
             {group.items.map((item) => {
               const Icon = ICONS[item.id] ?? LayoutDashboard;
               const active = page === item.id;
@@ -4511,7 +4504,7 @@ export function App() {
                   aria-label={item.label} aria-current={active ? "page" : undefined} title={item.label}
                   onClick={() => ctx.navigate(item.id)}>
                   <Icon size={18} className="flex-none" />
-                  {!collapsed && <span className="flex-1 truncate">{lang === "hi" ? item.hi : item.label}</span>}
+                  {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
                   {!collapsed && item.id === "notifications" && unread > 0 && (
                     <span className="chip" style={{ background: "var(--red)", color: "#fff" }}>{unread}</span>
                   )}
@@ -4606,9 +4599,6 @@ export function App() {
                   style={{ background: "var(--red)" }}>{unread}</span>
               )}
             </button>
-            <button className="btn btn-ghost btn-sm" aria-label="Switch language English Hindi"
-              onClick={() => setLang(lang === "en" ? "hi" : "en")} title="English / à¤¹à¤¿à¤¨à¥à¤¦à¥€">
-              <Globe size={16} /> <span className="hidden sm:inline">{lang === "en" ? "à¤¹à¤¿à¤¨à¥à¤¦à¥€" : "English"}</span></button>
             <div className="relative">
               <button className="flex items-center gap-2 rounded-[9px] border border-[var(--border)] px-2.5 h-10 bg-white"
                 aria-label="User profile and role menu" onClick={() => setProfileMenu(!profileMenu)}>
